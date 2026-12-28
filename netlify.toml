@@ -2,6 +2,8 @@
 [build]
   command = "npm test && npm run build"
   publish = "dist"
+  # Egy éles közzététel 15 kredit, ezért csak akkor építsen, ha az oldal változott. (0 = kihagyja, az első építés mindig lefut.)
+  ignore = "[ \"$CACHED_COMMIT_REF\" != \"$COMMIT_REF\" ] && git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- src public index.html package.json package-lock.json vite.config.ts netlify.toml"
 [build.environment]
   NODE_VERSION = "22"
 
