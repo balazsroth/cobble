@@ -1,5 +1,5 @@
 // Internet nélkül is elindul: hálózatról frissít, ha tud, különben az utolsó mentett változat jön.
-const CACHE = 'cobble-1'
+const CACHE = 'cobble-2'
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', './icon.svg', './manifest.webmanifest']))); self.skipWaiting() })
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => /^(cobble|lapka)-/.test(k) && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())))
 self.addEventListener('fetch', e => {

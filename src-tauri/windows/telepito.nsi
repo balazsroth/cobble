@@ -57,7 +57,10 @@ copied:
   CreateShortcut "$SMPROGRAMS\Cobble.lnk" "$INSTDIR\Cobble.exe"
 
   WriteRegStr HKCU "Software\Classes\Cobble.Lap" "" "Cobble lap"
-  WriteRegStr HKCU "Software\Classes\Cobble.Lap\DefaultIcon" "" "$INSTDIR\Cobble.exe,0"
+  ; Külön ikonfájl, verziószámmal, mert a Windows a régi ikont megjegyezné.
+  Delete "$INSTDIR\lap-*.ico"
+  File "/oname=lap-${VER}.ico" "${SRC}\icons\icon.ico"
+  WriteRegStr HKCU "Software\Classes\Cobble.Lap\DefaultIcon" "" "$INSTDIR\lap-${VER}.ico"
   WriteRegStr HKCU "Software\Classes\Cobble.Lap\shell\open\command" "" '"$INSTDIR\Cobble.exe" "%1"'
   WriteRegStr HKCU "Software\Classes\.cobble" "" "Cobble.Lap"
   WriteRegStr HKCU "Software\Classes\.cobble" "PerceivedType" "text"
@@ -79,6 +82,7 @@ Section "Uninstall"
   ; A lapjaid (Dokumentumok\Cobble) a helyükön maradnak.
   Delete "$INSTDIR\Cobble.exe"
   Delete "$INSTDIR\WebView2Loader.dll"
+  Delete "$INSTDIR\lap-*.ico"
   Delete "$INSTDIR\uninstall.exe"
   RMDir "$INSTDIR"
   Delete "$SMPROGRAMS\Cobble.lnk"
