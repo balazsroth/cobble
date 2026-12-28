@@ -1,0 +1,16 @@
+# A Netlify minden main ágra feltöltött módosítás után ebből építi újra az oldalt.
+[build]
+  command = "npm test && npm run build"
+  publish = "dist"
+[build.environment]
+  NODE_VERSION = "22"
+
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "no-referrer"

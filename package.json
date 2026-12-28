@@ -1,0 +1,33 @@
+{
+  "name": "cobble",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "egyfajl": "npm run build && node scripts/egyfajl.mjs",
+    "skill": "npm run egyfajl && rolldown src/cli.ts --platform node --format esm --file skill/cobble/scripts/cobble.mjs && node scripts/skill.mjs",
+    "exe": "npm run build && tauri build",
+    "preview": "vite preview",
+    "test": "node --test test/format.test.ts"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^2.13.0",
+    "@tiptap/core": "^3.35.3",
+    "@tiptap/extension-code-block-lowlight": "^3.35.3",
+    "@tiptap/extension-highlight": "^3.35.3",
+    "@tiptap/extension-list": "^3.35.3",
+    "@tiptap/extensions": "^3.35.3",
+    "@tiptap/pm": "^3.35.3",
+    "@tiptap/starter-kit": "^3.35.3",
+    "highlight.js": "^11.13.0",
+    "lowlight": "^3.3.0"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.13.1",
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}

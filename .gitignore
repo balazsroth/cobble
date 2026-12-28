@@ -1,0 +1,14 @@
+node_modules
+dist
+dist-egyfajl
+src-tauri/target
+src-tauri/gen
+.netlify
+
+# npm run skill állítja elő
+skill/cobble/assets
+skill/cobble/scripts
+skill/cobble/formatum.md
+Cobble-telepito.exe
+cobble.skill
+*.tsbuildinfo

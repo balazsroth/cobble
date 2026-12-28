@@ -1,0 +1,69 @@
+# Új kiadás: írd át a verziót a src-tauri/tauri.conf.json fájlban, majd: git tag v0.1.1 && git push origin v0.1.1
+# A GitHub Windowson megépíti a telepítőt, kipróbálja, és kiteszi a Releases oldalra.
+name: Windows telepítő
+on:
+  push: { tags: ['v*'] }
+  workflow_dispatch:
+permissions: { contents: write }
+jobs:
+  exe:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    defaults: { run: { shell: pwsh } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm test
+      - run: npm run skill
+      - run: cargo build --release --features custom-protocol
+        working-directory: src-tauri
+
+      - name: Telepítő összerakása
+        run: |
+          $ver = (Get-Content src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -ne "v$ver") { throw "A címke ($env:GITHUB_REF_NAME) és a verzió ($ver) nem egyezik." }
+          $nsis = "${env:ProgramFiles(x86)}\NSIS\makensis.exe"
+          if (!(Test-Path $nsis)) { choco install nsis -y --no-progress }
+          $src = "$PWD\src-tauri"
+          & $nsis /INPUTCHARSET UTF8 /V2 "/DVER=$ver" "/DSRC=$src" "/DBIN=$src\target\release" "/DOUT=$PWD\Cobble-telepito.exe" "$src\windows\telepito.nsi"
+          if ($LASTEXITCODE) { throw 'A telepítő nem készült el.' }
+          Compress-Archive skill/cobble cobble.zip
+          Move-Item cobble.zip cobble.skill
+
+      - name: Kipróbálás valódi Windowson
+        run: |
+          function Ok($nev, $jo) { if ($jo) { "OK  $nev" } else { throw "HIBA  $nev" } }
+          Start-Process .\Cobble-telepito.exe /S -Wait
+          $exe = "$env:LOCALAPPDATA\Programs\Cobble\Cobble.exe"
+          Ok 'települt' (Test-Path $exe)
+          Ok '.cobble társítás' ((Get-ItemProperty 'HKCU:\Software\Classes\.cobble').'(default)' -eq 'Cobble.Lap')
+          Start-Process $exe
+          $dir = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'Cobble'
+          foreach ($i in 1..60) { if (@(Get-ChildItem "$dir\*.cobble" -ErrorAction Ignore).Count -ge 2) { break }; Start-Sleep 1 }
+          Get-ChildItem $dir | Format-Table Name, Length
+          Ok 'elindul, és létrehozza a mintalapokat' (@(Get-ChildItem "$dir\*.cobble").Count -eq 2)
+          Ok 'fut' ([bool](Get-Process Cobble -ErrorAction Ignore))
+          # Dupla kattintás egy fájlra: a futó ablak kapja meg, nem indul második.
+          Set-Content "$env:TEMP\proba.cobble" "---`ncobble: 1`ncím: Próba`n---`n`nSzia`n" -Encoding utf8NoBOM
+          Invoke-Item "$env:TEMP\proba.cobble"
+          Start-Sleep 5
+          Ok 'dupla kattintás után is egy ablak' (@(Get-Process Cobble).Count -eq 1)
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $b = [Windows.Forms.Screen]::PrimaryScreen.Bounds; $k = [Drawing.Bitmap]::new($b.Width, $b.Height)
+          [Drawing.Graphics]::FromImage($k).CopyFromScreen(0, 0, 0, 0, $k.Size); $k.Save("$PWD\kepernyo.png")
+          Stop-Process -Name Cobble
+          Start-Sleep 2
+          Start-Process "$env:LOCALAPPDATA\Programs\Cobble\uninstall.exe" /S -Wait
+          Start-Sleep 5
+          Ok 'eltávolítható, a lapok maradnak' (!(Test-Path $exe) -and (Test-Path $dir))
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: cobble-windows, path: "Cobble-telepito.exe\ncobble.skill\nkepernyo.png", if-no-files-found: ignore }
+
+      - name: Kiadás
+        if: github.ref_type == 'tag'
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: gh release create $env:GITHUB_REF_NAME Cobble-telepito.exe cobble.skill --title "Cobble $env:GITHUB_REF_NAME" --generate-notes

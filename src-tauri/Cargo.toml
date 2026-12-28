@@ -1,0 +1,27 @@
+[package]
+name = "cobble"
+version = "0.1.0"
+description = "Blokkos jegyzetek olvasható .cobble fájlokban"
+edition = "2021"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+tauri-plugin-single-instance = "2"
+serde = { version = "1", features = ["derive"] }
+percent-encoding = "2"
+open = "5"
+trash = "5"
+
+[features]
+custom-protocol = ["tauri/custom-protocol"]
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
