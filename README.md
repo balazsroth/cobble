@@ -25,7 +25,7 @@ A megnyíló oldalt a címsor telepítés gombjával teheted a gépre. Telepítv
 ## Frissítés
 
 * **Weboldal:** minden, ami a `main` ágra kerül, magától kikerül a https://cobble-note.netlify.app címre. Hibás teszt esetén a régi változat marad.
-* **Windows app:** írd át a verziót a `src-tauri/tauri.conf.json` fájlban, majd `git tag v0.1.1` és `git push origin v0.1.1`. A GitHub megépíti, kipróbálja, és kiteszi a telepítőt a skillel együtt a Releases oldalra.
+* **Windows app:** írd át a verziót a `src-tauri/tauri.conf.json` fájlban, töltsd fel, majd a GitHubon az Actions fül Windows telepítő sorában nyomd meg a Run workflow gombot. A GitHub megépíti, kipróbálja, és kiteszi a telepítőt a skillel együtt a Releases oldalra.
 
 ## Parancsok
 

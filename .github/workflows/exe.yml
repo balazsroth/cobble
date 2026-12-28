@@ -1,9 +1,12 @@
-# Új kiadás: írd át a verziót a src-tauri/tauri.conf.json fájlban, majd: git tag v0.1.1 && git push origin v0.1.1
+# Új kiadás: írd át a verziót a src-tauri/tauri.conf.json fájlban, majd Actions > Windows telepítő > Run workflow.
+# Egy v0.1.1 alakú címke feltöltése is elindítja.
 # A GitHub Windowson megépíti a telepítőt, kipróbálja, és kiteszi a Releases oldalra.
 name: Windows telepítő
 on:
   push: { tags: ['v*'] }
   workflow_dispatch:
+    inputs:
+      kiadas: { description: "Kiadás is legyen belőle (a verzió a tauri.conf.json fájlból jön)", type: boolean, default: true }
 permissions: { contents: write }
 jobs:
   exe:
@@ -64,6 +67,9 @@ jobs:
         with: { name: cobble-windows, path: "Cobble-telepito.exe\ncobble.skill\nkepernyo.png", if-no-files-found: ignore }
 
       - name: Kiadás
-        if: github.ref_type == 'tag'
+        if: github.ref_type == 'tag' || inputs.kiadas
         env: { GH_TOKEN: "${{ github.token }}" }
-        run: gh release create $env:GITHUB_REF_NAME Cobble-telepito.exe cobble.skill --title "Cobble $env:GITHUB_REF_NAME" --generate-notes
+        run: |
+          $v = 'v' + (Get-Content src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version
+          gh release create $v Cobble-telepito.exe cobble.skill --target $env:GITHUB_SHA --title "Cobble $v" --generate-notes
+          if ($LASTEXITCODE) { throw "A $v kiadás nem készült el. Ha már van ilyen, emeld a verziót." }
