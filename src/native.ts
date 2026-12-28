@@ -69,4 +69,12 @@ export const native = {
   /** Ha már fut az app, és egy másik fájlra kattintanak duplán. */
   onOpenFile: (f: (h: FileSystemFileHandle) => void) => listen<string>('open-file', e => f(asFile(e.payload))),
   onClose: (f: () => Promise<void>) => getCurrentWindow().onCloseRequested(f),
+  /** Az ablaknak nincs Windows-kerete, a fejlécét az app rajzolja. */
+  window: {
+    minimize: () => getCurrentWindow().minimize(),
+    toggle: () => getCurrentWindow().toggleMaximize(),
+    close: () => getCurrentWindow().close(),
+    drag: () => getCurrentWindow().startDragging(),
+    onMaximized: async (f: (on: boolean) => void) => { const t = getCurrentWindow(), g = async () => f(await t.isMaximized()); await t.onResized(() => void g()); await g() },
+  },
 }

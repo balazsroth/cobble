@@ -67,6 +67,13 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .work{flex:1;min-width:0;display:flex;flex-direction:column}
 .top{display:flex;align-items:center;gap:var(--s1);min-height:48px;padding:0 var(--s3) 0 var(--s2);flex:none}
 .top .seg{margin:0 var(--s1)}
+/* az exe saját ablakfejléce */
+.brand{display:flex;align-items:center;gap:9px;height:40px;margin:-4px 0 -4px;padding:0 8px;flex:none;font-size:15px;font-weight:650;letter-spacing:-.01em;user-select:none;cursor:default}
+.brand img{width:22px;height:22px;pointer-events:none}
+.exe .top{padding-right:0;user-select:none}.wbs{display:flex;align-self:stretch;margin-left:var(--s2);flex:none}
+.wb{display:grid;place-items:center;width:46px;height:48px;padding:0;border:0;background:none;color:var(--ink);transition:background-color .12s}
+.wb svg{width:10px;height:10px;fill:none;stroke:currentColor;stroke-width:1;overflow:visible}
+.wb:hover{background:var(--soft)}.wb:active{background:var(--rule)}.wb-close:hover{background:#c42b1c;color:#fff}.wb-close:active{background:#a92a1d;color:#fff}
 .grow{flex:1}.status{font-size:14px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.status.bad{color:var(--danger)}
 /* a görgetősáv mindenhol saját (scrollbars.ts) */
 .ns{scrollbar-width:none}.ns::-webkit-scrollbar{display:none}
@@ -215,7 +222,7 @@ claude-share:empty,claude-people:empty,claude-comment:empty{display:contents}
   .sheet{padding-inline:28px 18px}.body{margin-inline:-28px -18px;padding-inline:28px 18px}
   .cols{grid-auto-flow:row;gap:var(--s3)}.status{display:none}.status.bad{display:block}
   .tbl{margin-left:-28px;margin-right:-5px}.tbl-s{padding-right:12px}.gut{width:28px;min-width:28px}.rowh{margin-left:2px}.addr,.chips{margin-left:28px}
-  .handle [aria-label^=Új]{display:none}.top{padding-inline:4px}.top .btn--icon{width:34px}
+  .handle [aria-label^=Új]{display:none}.top{padding-inline:4px}.wbs{margin-left:0}.wb{width:42px}.top .btn--icon{width:34px}
   .input,.cell textarea,.mi{font-size:16px}
 }
 @media (hover:none){.rowh,.img-r{opacity:1}.img-alt:placeholder-shown{opacity:1}.mi{min-height:42px}.cal button{height:38px}}

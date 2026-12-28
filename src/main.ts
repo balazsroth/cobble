@@ -29,7 +29,8 @@ let saving: Promise<void> = Promise.resolve()
 const search = h('input', { class: 'input', type: 'text', placeholder: 'Keresés', 'aria-label': 'Keresés a lapokban', on: { input: () => drawList() } })
 const listIn = h('div', { class: 'pages-in' }), listEl = h('nav', { class: 'pages', 'aria-label': 'Lapok' }, listIn)
 const where = h('button', { type: 'button', class: 'where', 'aria-haspopup': 'menu', on: { click: (e: MouseEvent) => whereMenu(e.currentTarget as Element) } })
-const side = h('aside', { class: 'side', id: 'side' }, where, h('label', { class: 'search' }, h('span', { html: icon('search') }), search), h('div', { class: 'pagesw' }, listEl, scrollbars(listEl).y),
+const brand = isNative ? [h('div', { class: 'brand', 'data-drag': '' }, h('img', { src: './icon-kicsi.svg', alt: '', draggable: 'false' }), 'Cobble')] : []
+const side = h('aside', { class: 'side', id: 'side' }, ...brand, where, h('label', { class: 'search' }, h('span', { html: icon('search') }), search), h('div', { class: 'pagesw' }, listEl, scrollbars(listEl).y),
   h('button', { type: 'button', class: 'newp', on: { click: () => void newPage() } }, h('span', { html: icon('plus') }), 'Új lap'))
 const status = h('span', { class: 'status', role: 'status' })
 const seg = h('div', { class: 'seg', role: 'radiogroup', 'aria-label': 'Nézet' })
@@ -39,10 +40,15 @@ for (const [v, l] of [[false, 'Lap'], [true, 'Szöveg']] as const) {
   seg.append(h('label', {}, r, h('span', {}, l)))
 }
 const undo = iconBtn('undo', 'Visszavonás (Ctrl+Z)', () => lap?.editor.chain().focus().undo().run()), redo = iconBtn('redo', 'Újra (Ctrl+Y)', () => lap?.editor.chain().focus().redo().run())
-const top = h('header', { class: 'top' },
+/** Az exe saját ablakgombjai. */
+const winBtn = (name: string, label: string, d: string, run: () => unknown) => h('button', { type: 'button', class: 'wb wb-' + name, 'aria-label': label, tabindex: '-1', html: `<svg viewBox="0 0 10 10" aria-hidden="true"><path d="${d}"/></svg>`, on: { click: () => void run() } })
+const MAX = 'M.5.5h9v9h-9z', RESTORE = 'M.5 2.5h7v7h-7zM2.5 2.5v-2h7v7h-2'
+const maxBtn = winBtn('max', 'Teljes méret', MAX, () => native.window.toggle())
+const winBtns = isNative ? [h('div', { class: 'wbs' }, winBtn('min', 'Kis méret', 'M0 5h10', () => native.window.minimize()), maxBtn, winBtn('close', 'Bezárás', 'M.5.5l9 9M9.5.5l-9 9', () => native.window.close()))] : []
+const top = h('header', { class: 'top', 'data-drag': '' },
   iconBtn('side', 'Lapok listája', () => toggleSide(), '', { 'aria-controls': 'side' }), status, h('span', { class: 'grow' }), undo, redo, seg,
   iconBtn('more', 'A lap műveletei', e => pageMenu(e.currentTarget as Element), '', { 'aria-haspopup': 'menu' }),
-  ...(inClaude ? ['people', 'comment', 'share'].map(x => document.createElement('claude-' + x)) : []))
+  ...(inClaude ? ['people', 'comment', 'share'].map(x => document.createElement('claude-' + x)) : []), ...winBtns)
 const title = h('textarea', { class: 'title', rows: 1, placeholder: 'Névtelen', 'aria-label': 'A lap címe', spellcheck: 'false' })
 const body = h('div', { class: 'body' })
 const src = h('textarea', { class: 'src', 'aria-label': 'A fájl szövege', spellcheck: 'false', hidden: true })
@@ -385,6 +391,18 @@ addEventListener('drop', e => {
 // ---------------------------------------------------------------- indulás
 
 async function startNative() {
+  document.documentElement.classList.add('exe')
+  // A fejléc üres részénél fogva húzható az ablak, dupla kattintásra teljes méretű lesz.
+  document.addEventListener('mousedown', e => {
+    const t = e.target as Element
+    if (e.button || !t.closest('[data-drag]') || t.closest('button,label,input')) return
+    e.preventDefault(); closePopover(); (document.activeElement as HTMLElement | null)?.blur()
+    void (e.detail === 2 ? native.window.toggle() : native.window.drag())
+  })
+  void native.window.onMaximized(on => {
+    document.documentElement.classList.toggle('max', on)
+    maxBtn.setAttribute('aria-label', on ? 'Előző méret' : 'Teljes méret'); maxBtn.querySelector('path')!.setAttribute('d', on ? RESTORE : MAX)
+  })
   document.addEventListener('click', e => { const a = (e.target as Element).closest?.<HTMLAnchorElement>('a[href]'); if (a && !a.closest('.doc')) { e.preventDefault(); void native.openUrl(a.href) } })
   await native.onOpenFile(f => void openHandle(f))
   await native.onClose(async () => { await flush(); await saving })
