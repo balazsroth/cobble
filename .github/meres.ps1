@@ -10,6 +10,14 @@ public static class W {
  [DllImport("user32.dll")] public static extern bool ClientToScreen(IntPtr h, ref System.Drawing.Point p);
  [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int c);
  [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
+ [DllImport("dwmapi.dll")] public static extern int DwmSetWindowAttribute(IntPtr h, int a, ref int v, int s);
+ [StructLayout(LayoutKind.Sequential)] public struct AB { public int cb; public IntPtr h; public uint m, e; public R rc; public IntPtr l; }
+ [DllImport("shell32.dll")] public static extern IntPtr SHAppBarMessage(uint m, ref AB d);
+ [DllImport("user32.dll")] public static extern IntPtr FindWindow(string c, string n);
+ [DllImport("user32.dll")] public static extern IntPtr GetWindowDC(IntPtr h);
+ [DllImport("user32.dll")] public static extern int FillRect(IntPtr dc, ref R r, IntPtr b);
+ [DllImport("gdi32.dll")] public static extern IntPtr CreateSolidBrush(int c);
+ [DllImport("user32.dll")] public static extern bool SetCursorPos(int x,int y);
  [DllImport("user32.dll")] public static extern bool MoveWindow(IntPtr h, int x,int y,int w,int hh,bool r);
 }
 '@ -ReferencedAssemblies System.Drawing, System.Drawing.Primitives
@@ -27,7 +35,17 @@ function Mer($nev) {
   $o = foreach ($y in ($p.Y - 4)..($p.Y + 2)) { if ($y -ge 0) { "$($y-$p.Y):" + $b.GetPixel($x, $y).Name.Substring(2) } }; "felul  $o"
   $j = $p.X + $c.Ri; $ym = $p.Y + [int]($c.B / 2); $o = foreach ($q in ($j - 3)..($j + 4)) { if ($q -lt $s.Width) { "$($q-$j):" + $b.GetPixel($q, $ym).Name.Substring(2) } }; "jobb   $o"
 }
-[void][W]::ShowWindow($h, 9); [void][W]::MoveWindow($h, 60, 40, 850, 620, $true); [void][W]::SetForegroundWindow($h); Start-Sleep 2; Mer 'kicsi, aktiv'
-$n = Start-Process notepad -PassThru; Start-Sleep 2; $n.CloseMainWindow() | Out-Null; Start-Sleep 1; Mer 'kicsi, hatterben'
-[void][W]::ShowWindow($h, 3); [void][W]::SetForegroundWindow($h); Start-Sleep 2; Mer 'teljes'
+$d = New-Object W+AB; $d.cb = [Runtime.InteropServices.Marshal]::SizeOf($d); $d.h = [W]::FindWindow('Shell_TrayWnd', $null); $d.l = [IntPtr]1
+[void][W]::SHAppBarMessage(10, [ref]$d); [void][W]::SetCursorPos(500, 300); Start-Sleep 2
+$q = New-Object W+AB; $q.cb = $d.cb; "autohide allapot: $([W]::SHAppBarMessage(4, [ref]$q))  munka $([Windows.Forms.Screen]::PrimaryScreen.WorkingArea)"
+[void][W]::ShowWindow($h, 9); [void][W]::MoveWindow($h, 60, 40, 850, 620, $true); [void][W]::SetForegroundWindow($h); Start-Sleep 1
+[void][W]::ShowWindow($h, 3); [void][W]::SetForegroundWindow($h); Start-Sleep 3; Mer 'autohide, alap'
+function At($a, $v) { $v = [int]$v; "   dwm $a = $([W]::DwmSetWindowAttribute($h, $a, [ref]$v, 4))"; Start-Sleep 1 }
+At 20 1; Mer 'sotet keret'
+At 34 0x191919; Mer 'szegelyszin'
+At 35 0x191919; Mer 'cimsorszin'
+$r = New-Object R; [void][W]::GetWindowRect($h, [ref]$r)
+$f = New-Object R; $f.L = 0; $f.T = 767 - $r.T; $f.Ri = $r.Ri - $r.L; $f.B = 768 - $r.T
+$dc = [W]::GetWindowDC($h); "   fill $([W]::FillRect($dc, [ref]$f, [W]::CreateSolidBrush(0x191919)))"; Start-Sleep 1; Mer 'kezzel festve'
+[void][W]::ShowWindow($h, 6); Start-Sleep 1; [void][W]::ShowWindow($h, 3); Start-Sleep 2; Mer 'kicsinyites utan'
 Stop-Process -Name Cobble
