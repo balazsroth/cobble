@@ -30,7 +30,7 @@ export function scrollbars(sc: HTMLElement): { x: HTMLElement; y: HTMLElement; d
     })
     return { bar, draw }
   }
-  const x = make('x'), y = make('y'), draw = () => { x.draw(); y.draw() }
+  const x = make('x'), y = make('y'), draw = () => { x.draw(); y.draw(); sc.classList.toggle('more', sc.scrollHeight - sc.clientHeight - sc.scrollTop > 1); sc.classList.toggle('less', sc.scrollTop > 1) }
   sc.addEventListener('scroll', draw, { passive: true })
   sc.addEventListener('input', draw)
   const ro = new ResizeObserver(draw)

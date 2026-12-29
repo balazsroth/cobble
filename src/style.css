@@ -140,7 +140,7 @@ main{height:100%;overflow-y:auto;overflow-x:hidden;position:relative}
 .tbl{--tb:var(--bg)}.box .tbl{--tb:var(--gray-b)}.box[data-c=kék] .tbl{--tb:var(--blue-b)}.box[data-c=zöld] .tbl{--tb:var(--green-b)}.box[data-c=sárga] .tbl{--tb:var(--yellow-b)}.box[data-c=piros] .tbl{--tb:var(--red-b)}
 .tbl-w{position:relative}
 .tbl-s{overflow:auto;max-height:min(540px,64vh);padding:1px 1px 0 0}
-.tbl thead th,.tbl thead td{position:sticky;top:-1px;z-index:2;background:var(--tb)}.tbl tfoot td{position:sticky;bottom:0;z-index:2;background:var(--tb)}.tbl tfoot td:not(.gut){box-shadow:0 -1px var(--rule)}
+.tbl thead th,.tbl thead td{position:sticky;top:-1px;z-index:2;background:var(--tb)}.tbl tfoot td{position:sticky;bottom:0;z-index:2;background:var(--tb)}/* csak görgetés közben kell vonal az összesítő fölé, különben kiszögellne a kerek sarokból */.more>table tfoot td:not(.gut){box-shadow:0 -1px var(--rule)}
 .sb{touch-action:none;cursor:pointer;border-radius:99px}.sb i{position:absolute;display:block;border-radius:99px;background:color-mix(in srgb,var(--ink) 24%,transparent);transition:background-color .15s}
 .sb:hover i{background:color-mix(in srgb,var(--ink) 42%,transparent)}.sb.on i{background:var(--accent)}
 .sb::before{content:"";position:absolute;border-radius:99px;background:color-mix(in srgb,var(--ink) 7%,transparent)}
@@ -151,6 +151,9 @@ main{height:100%;overflow-y:auto;overflow-x:hidden;position:relative}
 .tbl th{border-top:1px solid var(--rule);font-weight:500}
 .tbl .gut+*{border-left:1px solid var(--rule)}
 .tbl thead .gut+th{border-top-left-radius:8px}.tbl thead th:nth-last-child(2){border-top-right-radius:8px}
+.less>table thead th{border-radius:0!important}
+.tbl tbody tr:last-child>.gut+td{border-bottom-left-radius:8px}.tbl tbody tr:last-child>td:last-child{border-bottom-right-radius:8px}
+.tbl tbody tr:last-child>.gut+td>*{border-bottom-left-radius:7px}.tbl tbody tr:last-child>td:last-child>*{border-bottom-right-radius:7px}
 .gut{width:30px;min-width:30px;padding:0;vertical-align:top}.addc{padding:3px 0 0 4px;width:38px}
 .rowh{width:24px;height:36px;margin-left:3px;border:0;background:none;padding:0;display:grid;place-items:center;border-radius:5px;color:var(--faint);opacity:0}.rowh .ic{width:16px;height:16px}
 tr:hover .rowh,.rowh:focus-visible,.rowh[aria-expanded=true]{opacity:1}.rowh:hover{background:var(--soft)}
