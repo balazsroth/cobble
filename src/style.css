@@ -69,7 +69,7 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .top .seg{margin:0 var(--s1)}
 /* az exe saját ablakfejléce */
 .brand{display:flex;align-items:center;gap:9px;height:40px;margin:-4px 0 -4px;padding:0 8px;flex:none;font-size:15px;font-weight:650;letter-spacing:-.01em;user-select:none;cursor:default}
-.brand img{width:22px;height:22px;pointer-events:none}
+.brand img{width:24px;height:24px;pointer-events:none}
 .exe .top{padding-right:0;user-select:none}.wbs{display:flex;align-self:stretch;margin-left:var(--s2);flex:none}
 .wb{display:grid;place-items:center;width:46px;height:48px;padding:0;border:0;background:none;color:var(--ink);transition:background-color .12s}
 .wb svg{width:10px;height:10px;fill:none;stroke:currentColor;stroke-width:1;overflow:visible}

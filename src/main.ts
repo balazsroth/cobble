@@ -29,7 +29,7 @@ let saving: Promise<void> = Promise.resolve()
 const search = h('input', { class: 'input', type: 'text', placeholder: 'Keresés', 'aria-label': 'Keresés a lapokban', on: { input: () => drawList() } })
 const listIn = h('div', { class: 'pages-in' }), listEl = h('nav', { class: 'pages', 'aria-label': 'Lapok' }, listIn)
 const where = h('button', { type: 'button', class: 'where', 'aria-haspopup': 'menu', on: { click: (e: MouseEvent) => whereMenu(e.currentTarget as Element) } })
-const brand = isNative ? [h('div', { class: 'brand', 'data-drag': '' }, h('img', { src: './icon-kicsi.svg', alt: '', draggable: 'false' }), 'Cobble')] : []
+const brand = isNative ? [h('div', { class: 'brand', 'data-drag': '' }, h('img', { src: `./ikon-${[24, 30, 36, 48].find(n => n >= Math.round(24 * devicePixelRatio)) ?? 48}.svg`, alt: '', draggable: 'false' }), 'Cobble')] : []
 const side = h('aside', { class: 'side', id: 'side' }, ...brand, where, h('label', { class: 'search' }, h('span', { html: icon('search') }), search), h('div', { class: 'pagesw' }, listEl, scrollbars(listEl).y),
   h('button', { type: 'button', class: 'newp', on: { click: () => void newPage() } }, h('span', { html: icon('plus') }), 'Új lap'))
 const status = h('span', { class: 'status', role: 'status' })

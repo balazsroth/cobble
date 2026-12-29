@@ -48,6 +48,9 @@ jobs:
           Get-ChildItem $dir | Format-Table Name, Length
           Ok 'elindul, és létrehozza a mintalapokat' (@(Get-ChildItem "$dir\*.cobble").Count -eq 2)
           Ok 'fut' ([bool](Get-Process Cobble -ErrorAction Ignore))
+          Add-Type -Namespace W -Name U -MemberDefinition '[DllImport("user32.dll")] public static extern IntPtr SendMessage(IntPtr h, uint m, IntPtr w, IntPtr l);'
+          Add-Type -AssemblyName System.Drawing
+          foreach ($i in 0, 1) { $ic = [W.U]::SendMessage((Get-Process Cobble).MainWindowHandle, 0x7F, $i, 0); if ($ic -ne 0) { "ablakikon $i : $([Drawing.Icon]::FromHandle($ic).Width) képpont" } else { "ablakikon $i : nincs" } }
           # Dupla kattintás egy fájlra: a futó ablak kapja meg, nem indul második.
           Set-Content "$env:TEMP\proba.cobble" "---`ncobble: 1`ncím: Próba`n---`n`nSzia`n" -Encoding utf8NoBOM
           Invoke-Item "$env:TEMP\proba.cobble"

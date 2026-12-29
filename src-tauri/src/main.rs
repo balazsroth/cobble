@@ -112,6 +112,24 @@ fn file_arg(args: &[String], cwd: &Path) -> Option<PathBuf> {
     (ours && p.is_file()).then_some(p)
 }
 
+/// Az ablak és a tálca pontosan akkora ikont kap, amekkorát kirajzol, különben a Windows a legnagyobbat kicsinyítené le, durván.
+#[cfg(windows)]
+fn sharp_icons(w: &tauri::Window) {
+    use windows_sys::Win32::{System::LibraryLoader::GetModuleHandleW, UI::{HiDpi::GetDpiForWindow, WindowsAndMessaging::{LoadImageW, SendMessageW, ICON_BIG, ICON_SMALL, IMAGE_ICON, LR_SHARED, WM_SETICON}}};
+    let Ok(h) = w.hwnd() else { return };
+    unsafe {
+        let dpi = GetDpiForWindow(h.0 as _).max(96) as i32;
+        // A tálca 24, az ablaklista 16 képpontos ikont mutat 100%-os nagyításnál. A 32512 az ikon azonosítója az exében.
+        for (which, size) in [(ICON_BIG, 24), (ICON_SMALL, 16)] {
+            let px = (size * dpi + 48) / 96;
+            let icon = LoadImageW(GetModuleHandleW(std::ptr::null()), 32512 as *const u16, IMAGE_ICON, px, px, LR_SHARED);
+            if !icon.is_null() { SendMessageW(h.0 as _, WM_SETICON, which as usize, icon as isize); }
+        }
+    }
+}
+#[cfg(not(windows))]
+fn sharp_icons(_: &tauri::Window) {}
+
 fn main() {
     let cwd = std::env::current_dir().unwrap_or_default();
     let first = file_arg(&std::env::args_os().map(|a| a.to_string_lossy().into_owned()).collect::<Vec<_>>(), &cwd);
@@ -130,6 +148,8 @@ fn main() {
         .manage(allowed)
         .manage(Launch(Mutex::new(first)))
         .invoke_handler(tauri::generate_handler![stat, list, read, write, make_dir, remove, home, pick_folder, pick_file, save_as, launch_file, open_url])
+        .setup(|app| { if let Some(w) = app.get_webview_window("main") { sharp_icons(&w.as_ref().window()) } Ok(()) })
+        .on_window_event(|w, e| if let tauri::WindowEvent::ScaleFactorChanged { .. } = e { sharp_icons(w) })
         .run(tauri::generate_context!())
         .expect("A Cobble nem tudott elindulni");
 }
