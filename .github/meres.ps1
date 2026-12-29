@@ -17,6 +17,7 @@ public static class W {
  [DllImport("user32.dll")] public static extern IntPtr GetWindowDC(IntPtr h);
  [DllImport("user32.dll")] public static extern int FillRect(IntPtr dc, ref R r, IntPtr b);
  [DllImport("gdi32.dll")] public static extern IntPtr CreateSolidBrush(int c);
+ [DllImport("user32.dll")] public static extern void mouse_event(uint f, int x, int y, uint d, IntPtr e);
  [DllImport("user32.dll")] public static extern bool SetCursorPos(int x,int y);
  [DllImport("user32.dll")] public static extern bool MoveWindow(IntPtr h, int x,int y,int w,int hh,bool r);
 }
@@ -40,12 +41,12 @@ $d = New-Object W+AB; $d.cb = [Runtime.InteropServices.Marshal]::SizeOf($d); $d.
 $q = New-Object W+AB; $q.cb = $d.cb; "autohide allapot: $([W]::SHAppBarMessage(4, [ref]$q))  munka $([Windows.Forms.Screen]::PrimaryScreen.WorkingArea)"
 [void][W]::ShowWindow($h, 9); [void][W]::MoveWindow($h, 60, 40, 850, 620, $true); [void][W]::SetForegroundWindow($h); Start-Sleep 1
 [void][W]::ShowWindow($h, 3); [void][W]::SetForegroundWindow($h); Start-Sleep 3; Mer 'autohide, alap'
-function At($a, $v) { $v = [int]$v; "   dwm $a = $([W]::DwmSetWindowAttribute($h, $a, [ref]$v, 4))"; Start-Sleep 1 }
-At 20 1; Mer 'sotet keret'
-At 34 0x191919; Mer 'szegelyszin'
-At 35 0x191919; Mer 'cimsorszin'
-$r = New-Object R; [void][W]::GetWindowRect($h, [ref]$r)
-$f = New-Object R; $f.L = 0; $f.T = 767 - $r.T; $f.Ri = $r.Ri - $r.L; $f.B = 768 - $r.T
-$dc = [W]::GetWindowDC($h); "   fill $([W]::FillRect($dc, [ref]$f, [W]::CreateSolidBrush(0x191919)))"; Start-Sleep 1; Mer 'kezzel festve'
+function Talca($n) { $r = New-Object R; [void][W]::GetWindowRect($d.h, [ref]$r); "== talca $n : $($r.T)-$($r.B)" }
+Talca 'rejtve'
+foreach ($y in 740, 755, 764, 766, 767, 767, 767) { [void][W]::SetCursorPos(500, $y); [W]::mouse_event(1, 1, 1, 0, 0); Start-Sleep -Milliseconds 300 }; Start-Sleep 1; Talca 'egerrel az aljan'
+[void][W]::SetCursorPos(500, 300); [W]::mouse_event(1, 1, 1, 0, 0); Start-Sleep 3; [void][W]::SetForegroundWindow($h); Start-Sleep 1; Talca 'eger el'; Mer 'talca utan'
 [void][W]::ShowWindow($h, 6); Start-Sleep 1; [void][W]::ShowWindow($h, 3); Start-Sleep 2; Mer 'kicsinyites utan'
-Stop-Process -Name Cobble
+$n = Start-Process notepad -PassThru; Start-Sleep 3; Mer 'mas ablak aktiv'
+[void][W]::ShowWindow($h, 9); Start-Sleep 1; Mer 'ablakban'
+"fut: $(!(Get-Process Cobble).HasExited)"
+Stop-Process -Name Cobble, notepad -EA 0

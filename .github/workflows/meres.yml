@@ -1,17 +1,28 @@
 name: Mérés
 on: { push: { branches: [proba] } }
 permissions: { contents: read }
+defaults: { run: { shell: pwsh } }
 jobs:
-  meres:
-    strategy: { fail-fast: false, matrix: { os: [windows-2022, windows-2025] } }
-    runs-on: ${{ matrix.os }}
-    defaults: { run: { shell: pwsh } }
-    env: { GH_TOKEN: "${{ github.token }}" }
+  epit:
+    runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci && npm run build
+      - run: cargo build --release --features custom-protocol
+        working-directory: src-tauri
+      - uses: actions/upload-artifact@v4
+        with: { name: e, path: src-tauri/target/release/cobble.exe }
+  meres:
+    needs: epit
+    strategy: { fail-fast: false, matrix: { os: [windows-2022, windows-2025], vilagos: [0, 1] } }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: e }
       - run: |
-          gh release download v0.1.2 -p "*.exe" -O t.exe
           $k = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize'
-          New-Item $k -Force | Out-Null; Set-ItemProperty $k AppsUseLightTheme 0 -Type DWord; Set-ItemProperty $k SystemUsesLightTheme 0 -Type DWord
-          Start-Process .\t.exe /S -Wait
-          ./.github/meres.ps1
+          New-Item $k -Force | Out-Null; Set-ItemProperty $k AppsUseLightTheme ${{ matrix.vilagos }} -Type DWord
+          ./.github/meres.ps1 (Resolve-Path cobble.exe).Path
