@@ -1,0 +1,17 @@
+name: Mérés
+on: { push: { branches: [proba] } }
+permissions: { contents: read }
+jobs:
+  meres:
+    strategy: { fail-fast: false, matrix: { os: [windows-2022, windows-2025] } }
+    runs-on: ${{ matrix.os }}
+    defaults: { run: { shell: pwsh } }
+    env: { GH_TOKEN: "${{ github.token }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          gh release download v0.1.2 -p "*.exe" -O t.exe
+          $k = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize'
+          New-Item $k -Force | Out-Null; Set-ItemProperty $k AppsUseLightTheme 0 -Type DWord; Set-ItemProperty $k SystemUsesLightTheme 0 -Type DWord
+          Start-Process .\t.exe /S -Wait
+          ./.github/meres.ps1
