@@ -130,6 +130,55 @@ fn sharp_icons(w: &tauri::Window) {
 #[cfg(not(windows))]
 fn sharp_icons(_: &tauri::Window) {}
 
+/// Automatikusan elrejtett tálcánál a teljes méretű ablak szélén kimarad egy képpont, hogy a tálca elő tudjon jönni.
+/// Ezt a sort senki sem festi ki, ezért fehér csíknak látszhat. Itt az app hátterének színét kapja.
+#[cfg(windows)]
+mod edge {
+    use std::{mem::{size_of, zeroed}, sync::atomic::{AtomicU32, Ordering::Relaxed}};
+    use windows_sys::Win32::{
+        Foundation::{HWND, LPARAM, LRESULT, POINT, RECT, WPARAM},
+        Graphics::Gdi::{ClientToScreen, GetMonitorInfoW, GetWindowDC, MonitorFromWindow, ReleaseDC, StretchDIBits, BITMAPINFO, BITMAPINFOHEADER, DIB_RGB_COLORS, MONITORINFO, MONITOR_DEFAULTTONEAREST, SRCCOPY},
+        UI::{Shell::{DefSubclassProc, SetWindowSubclass}, WindowsAndMessaging::{GetClientRect, GetWindowRect, IsZoomed, WM_ACTIVATE, WM_NCACTIVATE, WM_NCPAINT, WM_WINDOWPOSCHANGED}},
+    };
+    static COLOR: AtomicU32 = AtomicU32::new(0xffff_ffff);
+
+    pub unsafe fn paint(h: HWND) {
+        if IsZoomed(h) == 0 { return }
+        let (mut w, mut c, mut p): (RECT, RECT, POINT) = zeroed();
+        let mut m = MONITORINFO { cbSize: size_of::<MONITORINFO>() as u32, ..zeroed() };
+        if GetWindowRect(h, &mut w) == 0 || GetClientRect(h, &mut c) == 0 || ClientToScreen(h, &mut p) == 0 || GetMonitorInfoW(MonitorFromWindow(h, MONITOR_DEFAULTTONEAREST), &mut m) == 0 { return }
+        let (s, r, b) = (m.rcMonitor, p.x + c.right, p.y + c.bottom);
+        let dc = GetWindowDC(h);
+        if dc.is_null() { return }
+        // Egyetlen, teljesen fedő képpontot nyújt szét, mert a sima GDI-kitöltés átlátszónak hagyná a sort.
+        let px = COLOR.load(Relaxed);
+        let info = BITMAPINFO { bmiHeader: BITMAPINFOHEADER { biSize: size_of::<BITMAPINFOHEADER>() as u32, biWidth: 1, biHeight: 1, biPlanes: 1, biBitCount: 32, ..zeroed() }, ..zeroed() };
+        for (x0, y0, x1, y1) in [(s.left, b, s.right, s.bottom), (s.left, s.top, s.right, p.y), (s.left, s.top, p.x, s.bottom), (r, s.top, s.right, s.bottom)] {
+            // Csak a vékony hézagot, a látható tálca helyét nem.
+            let (dx, dy) = (x1 - x0, y1 - y0);
+            if dx > 0 && dy > 0 && dx.min(dy) <= 4 { StretchDIBits(dc, x0 - w.left, y0 - w.top, dx, dy, 0, 0, 1, 1, &px as *const u32 as _, &info, DIB_RGB_COLORS, SRCCOPY); }
+        }
+        ReleaseDC(h, dc);
+    }
+    unsafe extern "system" fn hook(h: HWND, msg: u32, w: WPARAM, l: LPARAM, _: usize, _: usize) -> LRESULT {
+        let r = DefSubclassProc(h, msg, w, l);
+        if matches!(msg, WM_NCPAINT | WM_NCACTIVATE | WM_ACTIVATE | WM_WINDOWPOSCHANGED) { paint(h) }
+        r
+    }
+    pub fn color(h: HWND, rgb: (u8, u8, u8)) {
+        COLOR.store(0xff00_0000 | (rgb.0 as u32) << 16 | (rgb.1 as u32) << 8 | rgb.2 as u32, Relaxed);
+        unsafe { SetWindowSubclass(h, Some(hook), 1, 0); paint(h) }
+    }
+}
+
+/// Az ablak alapszíne az app témáját követi (style.css: --bg), így sehol sem villan ki fehér.
+fn backdrop(w: &tauri::WebviewWindow) {
+    let c = if matches!(w.theme(), Ok(tauri::Theme::Dark)) { (0x19, 0x19, 0x19) } else { (0xff, 0xff, 0xff) };
+    let _ = w.set_background_color(Some(tauri::window::Color(c.0, c.1, c.2, 255)));
+    #[cfg(windows)]
+    if let Ok(h) = w.hwnd() { edge::color(h.0 as _, c) }
+}
+
 fn main() {
     let cwd = std::env::current_dir().unwrap_or_default();
     let first = file_arg(&std::env::args_os().map(|a| a.to_string_lossy().into_owned()).collect::<Vec<_>>(), &cwd);
@@ -148,8 +197,12 @@ fn main() {
         .manage(allowed)
         .manage(Launch(Mutex::new(first)))
         .invoke_handler(tauri::generate_handler![stat, list, read, write, make_dir, remove, home, pick_folder, pick_file, save_as, launch_file, open_url])
-        .setup(|app| { if let Some(w) = app.get_webview_window("main") { sharp_icons(&w.as_ref().window()) } Ok(()) })
-        .on_window_event(|w, e| if let tauri::WindowEvent::ScaleFactorChanged { .. } = e { sharp_icons(w) })
+        .setup(|app| { if let Some(w) = app.get_webview_window("main") { sharp_icons(&w.as_ref().window()); backdrop(&w) } Ok(()) })
+        .on_window_event(|w, e| match e {
+            tauri::WindowEvent::ScaleFactorChanged { .. } => sharp_icons(w),
+            tauri::WindowEvent::ThemeChanged(_) => if let Some(v) = w.get_webview_window(w.label()) { backdrop(&v) },
+            _ => {}
+        })
         .run(tauri::generate_context!())
         .expect("A Cobble nem tudott elindulni");
 }
